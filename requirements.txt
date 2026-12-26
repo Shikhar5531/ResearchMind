@@ -1,0 +1,21 @@
+# LangChain and Gemini
+langchain>=1.7.1
+langchain-google-genai
+
+# Streamlit interface
+streamlit
+
+# Tavily search
+tavily-python
+
+# Web scraping and content extraction
+requests
+beautifulsoup4
+trafilatura
+playwright==1.66.1
+
+# Terminal output
+rich
+
+# Environment variables
+python-dotenv
