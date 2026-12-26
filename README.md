@@ -3,7 +3,7 @@
 
 ResearchMind is a multi-agent AI research assistant that turns a research question into a structured, source-grounded report. It combines web search, webpage extraction, report generation, and critical review in a Streamlit application.
 
-A human remains in control of the final output: review the report, approve it, or request revisions with natural-language feedback.
+ResearchMind presents the generated report alongside the Critic’s evaluation and the source trail, with an option to rerun the research when a fresh report is needed.
 
 ---
 
@@ -16,7 +16,7 @@ ResearchMind coordinates four stages:
 3. **Writer Chain** – synthesizes the gathered material into a structured research report.
 4. **Critic Chain** – evaluates the report for factual support, citation quality, completeness, clarity, and structure.
 
-After the initial report, the user can approve it, request a revision, or rerun the research. A requested revision uses the already collected research material rather than repeating the search and scraping stages. The revised report is then evaluated by the Critic again.
+After the initial report, the user can inspect the report, Critic evaluation, and extracted sources, download the report as Markdown, or rerun the complete research pipeline.
 
 ## Architecture
 
@@ -31,25 +31,9 @@ flowchart TD
     G --> H[Research report]
     H --> I[Critic Chain]
     I --> J[Critic evaluation]
-    J --> K{Human review}
-    K -->|Approve| L[Approved report]
-    K -->|Request revision| M[Revision Chain]
-    M --> N[Revised report]
-    N --> I
-    K -->|Rerun research| B
+    J --> K[Report, evaluation, and source trail]
+    K -->|Optional fresh run| B
 ```
-
-### Human-in-the-loop review
-
-ResearchMind includes a human review step after the initial report:
-
-- **Approve report:** marks the current report as approved.
-- **Request revision:** accepts written feedback and sends it, along with the previous report and original research context, to the Revision Chain.
-- **Critic re-evaluation:** every revised report is passed through the Critic Chain again.
-- **Revision history:** retains the earlier report, the user's feedback, and the earlier Critic evaluation.
-- **Fresh research run:** starts the full search-to-critique pipeline again when the original research needs to be revisited.
-
-A maximum of **two revision rounds per research task** is currently enforced to keep API usage and running costs bounded.
 
 ## Tech stack
 
@@ -67,9 +51,9 @@ A maximum of **two revision rounds per research task** is currently enforced to 
 
 ```text
 ResearchMind/
-├── app.py              # Streamlit interface and human review controls
+├── app.py              # Streamlit interface and research controls
 ├── agents.py           # Search Agent, Reader Agent, and LLM chains
-├── pipeline.py         # End-to-end research and report-revision workflows
+├── pipeline.py         # End-to-end research workflow
 ├── tools.py            # Search and webpage-extraction tools
 ├── requirements.txt    # Python dependencies
 ├── .env                # Local API keys (do not commit)
@@ -134,9 +118,9 @@ The application should open in your browser. Enter a research question to start 
 2. Follow the progress of the Search Agent, Reader Agent, Writer Chain, and Critic Chain.
 3. Read the generated report and inspect the Critic's evaluation.
 4. Review the discovered sources and extracted content.
-5. Approve the report, request a revision, or rerun the research.
-6. If you request a revision, provide specific feedback and review the new report and Critic evaluation.
-7. Download the report as a Markdown file when ready.
+5. Inspect the Critic’s evaluation and the discovered/extracted sources.
+6. Download the report as a Markdown file.
+7. Use **Rerun research** to start a fresh search-to-critique cycle.
 
 ## Limitations and design trade-offs
 
@@ -145,7 +129,6 @@ ResearchMind is a research-assistance tool, not an autonomous scientific authori
 - **Model selection and cost:** the current implementation uses `gemini-3.5-flash-lite` as a cost-conscious model choice. It is not necessarily the newest or most capable model available. Model selection can be revisited as API pricing, availability, and project requirements change.
 - **The Critic is not a scientist:** the Critic is another language-model chain. It can identify potential weaknesses in reasoning, evidence, citations, and presentation, but it does not replace expert peer review or independent scientific validation.
 - **Source and extraction coverage:** search results depend on Tavily and the query. Some webpages may be inaccessible, dynamically rendered, paywalled, incomplete, or difficult to extract. A successful extraction does not guarantee that a source is authoritative or that all relevant context was captured.
-- **Bounded revisions:** each task allows at most two human-requested revision rounds. This is an intentional cost-control measure, not a claim that two rounds are always sufficient.
 - **API and internet dependency:** the application relies on external model and search APIs and requires network access. Availability, rate limits, and API charges are controlled by the respective providers.
 - **No guarantee of completeness:** the generated report reflects the sources found and successfully extracted for a particular query. It should not be treated as a systematic literature review.
 
@@ -157,6 +140,4 @@ Potential directions for future development include:
 - **More robust source handling:** improve extraction for JavaScript-heavy websites and provide clearer reporting for inaccessible or partially extracted sources.
 - **Research quality controls:** add source-quality indicators, publication-date filters, and improved handling of conflicting findings.
 - **Export options:** support polished PDF and DOCX reports in addition to Markdown.
-- **Persistent research sessions:** save and reload reports, source material, feedback, and revision history across sessions.
-- **User-configurable revision limits:** allow revision limits to be adjusted while displaying the associated API-cost implications.
 - **Evaluation and benchmarking:** assess report quality, citation faithfulness, source coverage, and revision effectiveness against curated research questions and reference evaluations.
