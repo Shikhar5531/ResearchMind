@@ -15,7 +15,7 @@ for secret_name in ("GOOGLE_API_KEY", "TAVILY_API_KEY"):
     if secret_value:
         os.environ[secret_name] = str(secret_value)
 
-from pipeline import run_research_pipeline, revise_research_report
+from pipeline import run_research_pipeline
 
 st.set_page_config(
     page_title="ResearchMind — Research, refined.",
@@ -180,7 +180,6 @@ if submitted:
         st.warning("Enter a research topic before starting.")
     else:
         st.session_state.pop("researchmind_result", None)
-        st.session_state.pop("researchmind_approval", None)
         st.session_state["researchmind_topic"] = topic.strip()
 
         execution_heading = st.empty()
@@ -227,7 +226,6 @@ if submitted:
             progress_bar.progress(100, text="All four stages completed")
             execution_heading.empty()
             st.success("Your research report is ready.")
-            st.balloons()
         except Exception as exc:
             execution_heading.empty()
             st.error("The research pipeline encountered an error.")
@@ -282,137 +280,36 @@ if result:
 
 
 
-    # HUMAN-IN-THE-LOOP REVIEW
+    # RESEARCH CONTROLS
     st.divider()
-    section_heading(
-        "HUMAN REVIEW",
-        "You are in control of the final report.",
-        "Approve the report or request a revision. Revisions reuse the original research material and are reviewed again by the Critic.",
-    )
-
-    revision_count = result.get("revision_count", 0)
-    max_revisions = 2
-    approval_status = st.session_state.get("researchmind_approval")
-
-    if approval_status == "approved":
-        st.success("Report approved. This research task is marked as complete.")
-    else:
-        if revision_count < max_revisions:
-            st.caption(f"Revision rounds used: {revision_count}/{max_revisions}")
-
-            with st.form("human_revision_form", clear_on_submit=True):
-                human_feedback = st.text_area(
-                    "What would you like the Writer to improve?",
-                    placeholder=(
-                        "For example: Expand the comparison of the methods, "
-                        "make the limitations clearer, or improve the explanation "
-                        "of the key findings."
-                    ),
-                    height=120,
+    if st.button(
+        "⟳  Rerun research",
+        use_container_width=True,
+        type="secondary",
+        key="rerun_research_task",
+    ):
+        try:
+            with st.status(
+                "Starting a fresh research run...",
+                expanded=True,
+            ) as rerun_status:
+                fresh_result = run_research_pipeline(result_topic)
+                st.session_state["researchmind_result"] = fresh_result
+                rerun_status.update(
+                    label="Fresh research run completed",
+                    state="complete",
+                    expanded=False,
                 )
-                revise_submitted = st.form_submit_button(
-                    "↻  Request revision",
-                    use_container_width=True,
-                )
-
-            if revise_submitted:
-                if not human_feedback.strip():
-                    st.warning("Please enter feedback before requesting a revision.")
-                else:
-                    try:
-                        with st.status(
-                            "ResearchMind is revising your report...",
-                            expanded=True,
-                        ) as revision_status:
-                            revision_progress = st.progress(0)
-
-                            def update_revision_progress(stage_index, percent, message):
-                                revision_progress.progress(percent, text=message)
-
-                            revised_result = revise_research_report(
-                                result,
-                                human_feedback,
-                                progress_callback=update_revision_progress,
-                                max_revisions=max_revisions,
-                            )
-                            st.session_state["researchmind_result"] = revised_result
-                            st.session_state.pop("researchmind_approval", None)
-                            revision_status.update(
-                                label="Revision and Critic review completed",
-                                state="complete",
-                                expanded=False,
-                            )
-                        st.success("Your revised report is ready. Please review it again.")
-                        st.rerun()
-                    except Exception as exc:
-                        st.error("The revision process encountered an error.")
-                        st.exception(exc)
-        else:
-            st.warning(
-                "The maximum of two revision rounds has been reached. "
-                "Start a new research task if you need another research cycle."
-            )
-
-        approve_col, rerun_col = st.columns(2)
-
-        with approve_col:
-            if st.button(
-                "✓  Approve report",
-                use_container_width=True,
-                type="primary",
-                key="approve_research_report",
-            ):
-                st.session_state["researchmind_approval"] = "approved"
-                st.rerun()
-
-        with rerun_col:
-            if st.button(
-                "⟳  Rerun research",
-                use_container_width=True,
-                type="secondary",
-                key="rerun_research_task",
-            ):
-                try:
-                    with st.status(
-                        "Starting a fresh research run...",
-                        expanded=True,
-                    ) as rerun_status:
-                        fresh_result = run_research_pipeline(result_topic)
-                        st.session_state["researchmind_result"] = fresh_result
-                        st.session_state.pop("researchmind_approval", None)
-                        rerun_status.update(
-                            label="Fresh research run completed",
-                            state="complete",
-                            expanded=False,
-                        )
-                    st.success("A fresh research report is ready.")
-                    st.rerun()
-                except Exception as exc:
-                    st.error("The research pipeline encountered an error.")
-                    st.exception(exc)
-
-    # REVISION HISTORY
-    revision_history = result.get("revision_history", [])
-    if revision_history:
-        with st.expander("Previous versions · Revision history"):
-            for entry in revision_history:
-                revision_number = entry.get("revision_number", "—")
-                st.markdown(f"**Before revision {revision_number}**")
-                st.markdown("**Your feedback**")
-                st.write(entry.get("human_feedback", ""))
-                st.markdown("**Previous report**")
-                st.markdown(entry.get("report", ""))
-                previous_critic = entry.get("critic_feedback", "")
-                if previous_critic:
-                    st.markdown("**Previous Critic review**")
-                    st.markdown(previous_critic)
-                st.divider()
+            st.success("A fresh research report is ready.")
+            st.rerun()
+        except Exception as exc:
+            st.error("The research pipeline encountered an error.")
+            st.exception(exc)
 
     st.divider()
     if st.button("＋  Start a new research task", use_container_width=True, type="secondary"):
         st.session_state.pop("researchmind_result", None)
         st.session_state.pop("researchmind_topic", None)
-        st.session_state.pop("researchmind_approval", None)
         st.rerun()
 
 st.markdown("""
