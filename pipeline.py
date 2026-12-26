@@ -5,7 +5,6 @@ from agents import (
     build_reader_agent,
     writer_chain,
     critic_chain,
-    revision_chain,
 )
 
 
@@ -198,86 +197,3 @@ def run_research_pipeline(topic: str, progress_callback=None) -> dict:
 if __name__ == "__main__":
     topic = input("\nEnter a research topic: ")
     run_research_pipeline(topic)
-
-
-
-def revise_research_report(
-    state: dict,
-    human_feedback: str,
-    progress_callback=None,
-    max_revisions: int = 2,
-) -> dict:
-    """Revise an existing report using human feedback, then run the Critic again.
-
-    This function deliberately reuses the original research context.
-    It does not rerun the Search Agent, Reader Agent, or web scraping.
-    """
-    if not isinstance(state, dict):
-        raise TypeError("Research state must be a dictionary.")
-
-    required_keys = ("topic", "research_context", "report")
-    missing_keys = [key for key in required_keys if not state.get(key)]
-    if missing_keys:
-        raise ValueError(
-            "Cannot revise the report because the research state is missing: "
-            + ", ".join(missing_keys)
-        )
-
-    if not isinstance(human_feedback, str) or not human_feedback.strip():
-        raise ValueError("Human feedback cannot be empty.")
-
-    updated_state = state.copy()
-    revision_count = updated_state.get("revision_count", 0)
-
-    if revision_count >= max_revisions:
-        raise ValueError(
-            f"Maximum revision limit reached ({max_revisions}). "
-            "Run the research again to start a new task."
-        )
-
-    if progress_callback is not None:
-        progress_callback(0, 25, "Applying your feedback to the existing report")
-
-    previous_report = updated_state["report"]
-    previous_critic_feedback = updated_state.get("feedback", "")
-
-    revised_report = revision_chain.invoke({
-        "topic": updated_state["topic"],
-        "research": updated_state["research_context"],
-        "report": previous_report,
-        "human_feedback": human_feedback.strip(),
-    })
-
-    if not revised_report or not revised_report.strip():
-        raise RuntimeError("The revision chain returned an empty report.")
-
-    if progress_callback is not None:
-        progress_callback(0, 65, "Revised report generated — running Critic review")
-
-    revised_critic_feedback = critic_chain.invoke({
-        "research": updated_state["research_context"],
-        "report": revised_report,
-    })
-
-    if not revised_critic_feedback or not revised_critic_feedback.strip():
-        raise RuntimeError("The Critic Chain returned an empty evaluation.")
-
-    history = list(updated_state.get("revision_history", []))
-    new_revision_number = revision_count + 1
-
-    history.append({
-        "revision_number": new_revision_number,
-        "human_feedback": human_feedback.strip(),
-        "report": previous_report,
-        "critic_feedback": previous_critic_feedback,
-    })
-
-    updated_state["report"] = revised_report
-    updated_state["feedback"] = revised_critic_feedback
-    updated_state["revision_count"] = new_revision_number
-    updated_state["revision_history"] = history
-
-    if progress_callback is not None:
-        progress_callback(1, 100, "Revision and Critic review completed")
-
-    return updated_state
