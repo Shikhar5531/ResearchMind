@@ -9,7 +9,7 @@ ResearchMind presents the generated report alongside the Critic’s evaluation a
 
 ---
 
-## Overview
+## 🧭 Overview
 
 ResearchMind coordinates four stages:
 
@@ -20,7 +20,7 @@ ResearchMind coordinates four stages:
 
 After the initial report, the user can inspect the report, Critic evaluation, and extracted sources, download the report as Markdown, or rerun the complete research pipeline.
 
-## Architecture
+## ⚙️ Architecture
 
 ```mermaid
 flowchart TD
@@ -62,7 +62,7 @@ ResearchMind/
 └── .gitignore
 ```
 
-## Getting started
+## 🚀 Getting started
 
 ### 1. Clone the repository
 
@@ -123,7 +123,7 @@ The application should open in your browser. Enter a research question to start 
 5. Download the report as a Markdown file.
 6. Use **Rerun research** to start a fresh search-to-critique cycle.
 
-## Limitations and design trade-offs
+## ⚖️ Limitations and design trade-offs
 
 ResearchMind is a research-assistance tool, not an autonomous scientific authority. Its outputs should be checked before being used in academic, professional, or decision-making contexts.
 
@@ -133,7 +133,7 @@ ResearchMind is a research-assistance tool, not an autonomous scientific authori
 - **API and internet dependency:** the application relies on external model and search APIs and requires network access. Availability, rate limits, and API charges are controlled by the respective providers.
 - **No guarantee of completeness:** the generated report reflects the sources found and successfully extracted for a particular query. It should not be treated as a systematic literature review.
 
-## Future enhancements
+## 🔭 Future enhancements
 
 Potential directions for future development include:
 
