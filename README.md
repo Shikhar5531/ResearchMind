@@ -1,9 +1,15 @@
 # ResearchMind 🧬
 ### Research, refined.
 
+[🚀 Try the live application](https://researchmind-5531.streamlit.app/)
+
 ResearchMind is a multi-agent AI research assistant that turns a research question into a structured, source-grounded report. It combines web search, webpage extraction, report generation, and critical review in a Streamlit application.
 
 ResearchMind presents the generated report alongside the Critic’s evaluation and the source trail, with an option to rerun the research when a fresh report is needed.
+
+## Application Preview
+
+![ResearchMind application interface showing its four-stage multi-agent workflow](assets/researchmind-preview.webp)
 
 ---
 
@@ -118,9 +124,8 @@ The application should open in your browser. Enter a research question to start 
 2. Follow the progress of the Search Agent, Reader Agent, Writer Chain, and Critic Chain.
 3. Read the generated report and inspect the Critic's evaluation.
 4. Review the discovered sources and extracted content.
-5. Inspect the Critic’s evaluation and the discovered/extracted sources.
-6. Download the report as a Markdown file.
-7. Use **Rerun research** to start a fresh search-to-critique cycle.
+5. Download the report as a Markdown file.
+6. Use **Rerun research** to start a fresh search-to-critique cycle.
 
 ## Limitations and design trade-offs
 
