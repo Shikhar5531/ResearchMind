@@ -7,10 +7,6 @@ ResearchMind is a multi-agent AI research assistant that turns a research questi
 
 ResearchMind presents the generated report alongside the Critic’s evaluation and the source trail, with an option to rerun the research when a fresh report is needed.
 
-## Application Preview
-
-![ResearchMind application interface showing its four-stage multi-agent workflow](assets/researchmind-preview.webp)
-
 ---
 
 ## Overview
